@@ -56,11 +56,10 @@ concommand.Add( cmd, function( ply, _, args )
 
     for hookName, hookTable in pairs( hook.GetTable() ) do
         for hookEvent, hookFunc in pairs( hookTable ) do
-            local priority
-
-            if internalHooks and internalHooks[hookName] and internalHooks[hookName][hookEvent] then
-                priority = internalHooks[hookName][hookEvent].priority
-            end
+            -- events[hookName].hooks[hookEvent] = { real, name, priority, bucket }
+            local event = internalHooks and internalHooks[hookName]
+            local internal = event and event.hooks[hookEvent]
+            local priority = internal and internal.priority
 
             HOOK_PERF_ORIGINALS[hookName] = HOOK_PERF_ORIGINALS[hookName] or {}
             HOOK_PERF_ORIGINALS[hookName][hookEvent] = { func = hookFunc, priority = priority }
@@ -123,7 +122,6 @@ concommand.Add( cmd, function( ply, _, args )
                 local orig = HOOK_PERF_ORIGINALS[hookName] and HOOK_PERF_ORIGINALS[hookName][hookEvent]
                 if not orig then continue end
 
-                hook.Remove( hookName, hookEvent )
                 hook.Add( hookName, hookEvent, orig.func, orig.priority )
             end
         end

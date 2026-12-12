@@ -30,7 +30,7 @@ local function GetHookPriority( internalHooks, hookName, hookID )
     local event = internalHooks[hookName]
     if not event then return end
 
-    local hookInfo = event[hookID]
+    local hookInfo = event.hooks[hookID]
     if not hookInfo then return end
 
     return hookInfo.priority
